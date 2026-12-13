@@ -1,6 +1,6 @@
 # Working on the documentation
 
-The published site is at **<https://mustafamm072.github.io/MedAugmentX/>**. This
+The published site is at **<https://seriesworks.github.io/MedAugmentX/>**. This
 page is for people changing it.
 
 For a deterministic offline build, set `MEDAUGMENTX_DOCS_OFFLINE=1` before

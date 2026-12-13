@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-13
+
+### Changed
+
+- Move the repository and documentation to SeriesWorks. The package name,
+  imports and augmentation behavior are unchanged.
+- Add a Policy Studio demo and downloadable MRI policy to the README.
+- Add field notes on paired holdout comparisons and small-label retention
+  across sampling grid origins.
+
 ## [1.1.0] — 2026-11-26
 
 ### Fixed
@@ -166,7 +176,7 @@ The following documentation resources were developed during pre-release work:
   cannot rot.
 - `.github/workflows/docs.yml` publishes the Sphinx site to GitHub Pages on
   push to `main`, completing roadmap 3.13. The site is live at
-  <https://mustafamm072.github.io/MedAugmentX/>, and the project's
+  <https://seriesworks.github.io/MedAugmentX/>, and the project's
   `Documentation` URL and README badge now point at it.
 
 ### Fixed

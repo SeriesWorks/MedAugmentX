@@ -3,9 +3,9 @@
 **Design, inspect, and reproduce medical image augmentation policies for AI training.**
 
 [![PyPI](https://img.shields.io/pypi/v/medaugmentx)](https://pypi.org/project/medaugmentx/)
-[![Docs](https://img.shields.io/badge/docs-medaugmentx-087e8b.svg)](https://mustafamm072.github.io/MedAugmentX/)
+[![Docs](https://img.shields.io/badge/docs-medaugmentx-087e8b.svg)](https://seriesworks.github.io/MedAugmentX/)
 [![Python](https://img.shields.io/badge/python-3.9%20%E2%80%93%203.14-blue.svg)](https://pypi.org/project/medaugmentx/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/mustafamm072/MedAugmentX/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/SeriesWorks/MedAugmentX/blob/main/LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20191189.svg)](https://doi.org/10.5281/zenodo.20191189)
 
 MedAugmentX helps medical imaging researchers and developers design and
@@ -33,16 +33,16 @@ Press Ctrl+C in the terminal to stop Studio. Enable **Demo labels & targets**
 in the Data tab to explore annotations. Preview image and mask overlays,
 stress-test randomized draws, and export a reusable policy for training.
 
-![Policy Studio showing synthetic MRI input and augmented slices side by side, with segmentation overlays and transform settings.](https://raw.githubusercontent.com/mustafamm072/MedAugmentX/main/docs/assets/articles/studio-preview.png)
+![Policy Studio showing synthetic MRI input and augmented slices side by side, with segmentation overlays and transform settings.](https://raw.githubusercontent.com/SeriesWorks/MedAugmentX/main/docs/assets/articles/studio-preview.png)
 
 **55-second MRI demo:** a tight crop drops a segmentation label in 15 of 100
 draws. Widening the crop preserves both labels in all 100 tested draws on this
 synthetic phantom. This demonstrates structural validation, not clinical
 realism or improved model accuracy.
 
-- [Watch or download the demo (MP4)](https://raw.githubusercontent.com/mustafamm072/MedAugmentX/main/docs/assets/demos/MedAugmentX-Policy-Studio-Demo.mp4)
-- [Download the adjusted policy (JSON)](https://raw.githubusercontent.com/mustafamm072/MedAugmentX/main/docs/assets/demos/mri-crop-demo-policy.json) and open it with **Import** in Studio
-- [Read the Policy Studio guide](https://mustafamm072.github.io/MedAugmentX/docs/STUDIO.html) for loading your own scans, replaying draws, and exporting policies
+- [Watch or download the demo (MP4)](https://raw.githubusercontent.com/SeriesWorks/MedAugmentX/main/docs/assets/demos/MedAugmentX-Policy-Studio-Demo.mp4)
+- [Download the adjusted policy (JSON)](https://raw.githubusercontent.com/SeriesWorks/MedAugmentX/main/docs/assets/demos/mri-crop-demo-policy.json) and open it with **Import** in Studio
+- [Read the Policy Studio guide](https://seriesworks.github.io/MedAugmentX/docs/STUDIO.html) for loading your own scans, replaying draws, and exporting policies
 
 ## Install options
 
@@ -80,45 +80,45 @@ print(augmented.image.shape, np.unique(augmented.mask).tolist())
 Spacing is in millimeters in array order `(z, y, x)`. Fresh, equivalent
 pipelines with the same integer seed reproduce the same draw sequence in the
 same software environment. Save the policy as JSON or YAML to reuse its
-configuration. See the [reproducibility guide](https://mustafamm072.github.io/MedAugmentX/docs/RESEARCH_GUIDE.html).
+configuration. See the [reproducibility guide](https://seriesworks.github.io/MedAugmentX/docs/RESEARCH_GUIDE.html).
 
 ## See the transforms
 
-Explore [before-and-after examples](https://github.com/mustafamm072/MedAugmentX/blob/main/docs/assets/modality-gallery.png) for MRI, CT,
+Explore [before-and-after examples](https://github.com/SeriesWorks/MedAugmentX/blob/main/docs/assets/modality-gallery.png) for MRI, CT,
 X-ray, and digital breast tomosynthesis. The gallery uses synthetic phantoms with
-effects emphasized for visibility. The [transform catalog](https://mustafamm072.github.io/MedAugmentX/docs/sphinx/catalog.html)
+effects emphasized for visibility. The [transform catalog](https://seriesworks.github.io/MedAugmentX/docs/sphinx/catalog.html)
 describes the available effects and annotation handling.
 
 ## Documentation
 
 | If you want to | Start here |
 | --- | --- |
-| Load DICOM or NIfTI, use PyTorch, MONAI, or TorchIO, or validate outputs | [API recipes](https://mustafamm072.github.io/MedAugmentX/docs/API_EXAMPLES.html) |
-| Resample voxel spacing, extract class-balanced patches, or augment registered channels | [Runnable examples](https://mustafamm072.github.io/MedAugmentX/examples/README.html) |
-| Work through an MRI, CT, or tomosynthesis workflow | [Tutorial notebooks](https://mustafamm072.github.io/MedAugmentX/notebooks/README.html) |
-| Look up a class or function | [API reference](https://mustafamm072.github.io/MedAugmentX/docs/sphinx/api/index.html) |
-| Understand transform assumptions and limits | [Model cards](https://mustafamm072.github.io/MedAugmentX/docs/MODEL_CARDS.html) |
-| Upgrade an older pipeline or check what changed | [Version 1 migration guide](https://mustafamm072.github.io/MedAugmentX/docs/MIGRATION_V1.html) · [Changelog](https://github.com/mustafamm072/MedAugmentX/blob/main/CHANGELOG.md) |
+| Load DICOM or NIfTI, use PyTorch, MONAI, or TorchIO, or validate outputs | [API recipes](https://seriesworks.github.io/MedAugmentX/docs/API_EXAMPLES.html) |
+| Resample voxel spacing, extract class-balanced patches, or augment registered channels | [Runnable examples](https://seriesworks.github.io/MedAugmentX/examples/README.html) |
+| Work through an MRI, CT, or tomosynthesis workflow | [Tutorial notebooks](https://seriesworks.github.io/MedAugmentX/notebooks/README.html) |
+| Look up a class or function | [API reference](https://seriesworks.github.io/MedAugmentX/docs/sphinx/api/index.html) |
+| Understand transform assumptions and limits | [Model cards](https://seriesworks.github.io/MedAugmentX/docs/MODEL_CARDS.html) |
+| Upgrade an older pipeline or check what changed | [Version 1 migration guide](https://seriesworks.github.io/MedAugmentX/docs/MIGRATION_V1.html) · [Changelog](https://github.com/SeriesWorks/MedAugmentX/blob/main/CHANGELOG.md) |
 
 ## Intended use
 
 MedAugmentX is intended for research and training-data augmentation. Validate
-your augmentation policies on representative data for your workflow. See [commercial adoption](https://mustafamm072.github.io/MedAugmentX/docs/COMMERCIAL_ADOPTION.html)
-and [release evidence](https://mustafamm072.github.io/MedAugmentX/docs/RELEASE_READINESS.html).
+your augmentation policies on representative data for your workflow. See [commercial adoption](https://seriesworks.github.io/MedAugmentX/docs/COMMERCIAL_ADOPTION.html)
+and [release evidence](https://seriesworks.github.io/MedAugmentX/docs/RELEASE_READINESS.html).
 
 ## Citation
 
 If you use MedAugmentX in research, cite the software and record the version or
-commit you used. See [CITATION.cff](https://github.com/mustafamm072/MedAugmentX/blob/main/CITATION.cff)
+commit you used. See [CITATION.cff](https://github.com/SeriesWorks/MedAugmentX/blob/main/CITATION.cff)
 and confirm that the [archived DOI](https://doi.org/10.5281/zenodo.20191189)
 matches the release you used.
 
 ## Contributing
 
-See the [contribution guide](https://github.com/mustafamm072/MedAugmentX/blob/main/CONTRIBUTING.md)
-for development setup, or the [roadmap](https://mustafamm072.github.io/MedAugmentX/docs/MILESTONES.html)
-for project plans. Report security issues through the [security policy](https://github.com/mustafamm072/MedAugmentX/blob/main/SECURITY.md).
+See the [contribution guide](https://github.com/SeriesWorks/MedAugmentX/blob/main/CONTRIBUTING.md)
+for development setup, or the [roadmap](https://seriesworks.github.io/MedAugmentX/docs/MILESTONES.html)
+for project plans. Report security issues through the [security policy](https://github.com/SeriesWorks/MedAugmentX/blob/main/SECURITY.md).
 
 ## License
 
-[MIT](https://github.com/mustafamm072/MedAugmentX/blob/main/LICENSE)
+[MIT](https://github.com/SeriesWorks/MedAugmentX/blob/main/LICENSE)

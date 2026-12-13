@@ -5,10 +5,10 @@ title: MedAugmentX
 abstract: "Clinically-aware medical image augmentation for AI training (MRI, CT, X-ray, tomosynthesis)."
 authors:
   - name: MedAugmentX Contributors
-version: 1.1.0
-date-released: "2026-11-26"
-repository-code: "https://github.com/mustafamm072/MedAugmentX"
-url: "https://github.com/mustafamm072/MedAugmentX"
+version: 1.1.1
+date-released: "2026-12-13"
+repository-code: "https://github.com/SeriesWorks/MedAugmentX"
+url: "https://github.com/SeriesWorks/MedAugmentX"
 identifiers:
   - type: doi
     value: 10.5281/zenodo.20191189

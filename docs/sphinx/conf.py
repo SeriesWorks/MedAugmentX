@@ -114,7 +114,7 @@ html_css_files = ["custom.css"]
 # this config directory, not the source root.
 html_extra_path = ["_extra"]
 html_theme_options = {
-    "source_repository": "https://github.com/mustafamm072/MedAugmentX/",
+    "source_repository": "https://github.com/SeriesWorks/MedAugmentX/",
     "source_branch": "main",
     # Sphinx's source directory *is* the repository root here, so document names
     # already carry their full repo-relative path. Anything else would send the
@@ -123,7 +123,7 @@ html_theme_options = {
     "footer_icons": [
         {
             "name": "GitHub",
-            "url": "https://github.com/mustafamm072/MedAugmentX",
+            "url": "https://github.com/SeriesWorks/MedAugmentX",
             "html": (
                 '<svg stroke="currentColor" fill="currentColor" stroke-width="0"'
                 ' viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0'
