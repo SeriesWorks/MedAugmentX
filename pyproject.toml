@@ -82,12 +82,12 @@ dev = [
 medaugmentx = "medaugmentx.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/mustafamm072/MedAugmentX"
-Documentation = "https://mustafamm072.github.io/MedAugmentX/"
-Source = "https://github.com/mustafamm072/MedAugmentX"
-Issues = "https://github.com/mustafamm072/MedAugmentX/issues"
-Security = "https://github.com/mustafamm072/MedAugmentX/blob/main/SECURITY.md"
-"Commercial Adoption" = "https://github.com/mustafamm072/MedAugmentX/blob/main/docs/COMMERCIAL_ADOPTION.md"
+Homepage = "https://github.com/SeriesWorks/MedAugmentX"
+Documentation = "https://seriesworks.github.io/MedAugmentX/"
+Source = "https://github.com/SeriesWorks/MedAugmentX"
+Issues = "https://github.com/SeriesWorks/MedAugmentX/issues"
+Security = "https://github.com/SeriesWorks/MedAugmentX/blob/main/SECURITY.md"
+"Commercial Adoption" = "https://github.com/SeriesWorks/MedAugmentX/blob/main/docs/COMMERCIAL_ADOPTION.md"
 
 [tool.setuptools.packages.find]
 include = ["medaugmentx*"]

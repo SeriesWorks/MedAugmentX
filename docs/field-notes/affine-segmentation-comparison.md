@@ -28,6 +28,6 @@ python -m pip install -e .
 python examples/compare_segmentation_policies.py
 ```
 
-The script prints the per-seed results, paired interval, environment versions, and serialized policies as JSON. The run above used MedAugmentX 1.1.0, Python 3.11.14, NumPy 2.4.4, and SciPy 1.17.1. [Read the exact example used for this run](https://github.com/mustafamm072/MedAugmentX/blob/cf1fb2e82ccebfd692ca832d4eefa6b2865e6bdd/examples/compare_segmentation_policies.py).
+The script prints the per-seed results, paired interval, environment versions, and serialized policies as JSON. The run above used MedAugmentX 1.1.0, Python 3.11.14, NumPy 2.4.4, and SciPy 1.17.1. [Read the exact example used for this run](https://github.com/SeriesWorks/MedAugmentX/blob/cf1fb2e82ccebfd692ca832d4eefa6b2865e6bdd/examples/compare_segmentation_policies.py).
 
-If you try a different shift or a model with spatial context, which change first makes the affine policy help? A minimal synthetic example and the two per-seed scores you compared would make the result easy to discuss in [MedAugmentX Discussions](https://github.com/mustafamm072/MedAugmentX/discussions).
+If you try a different shift or a model with spatial context, which change first makes the affine policy help? A minimal synthetic example and the two per-seed scores you compared would make the result easy to discuss in [MedAugmentX Discussions](https://github.com/SeriesWorks/MedAugmentX/discussions).

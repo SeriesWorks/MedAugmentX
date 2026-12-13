@@ -110,7 +110,7 @@ which includes a negative augmentation result.
 ## Citation and contributions
 
 GitHub can generate a software citation from the repository's
-[CITATION.cff](https://github.com/mustafamm072/MedAugmentX/blob/main/CITATION.cff).
+[CITATION.cff](https://github.com/SeriesWorks/MedAugmentX/blob/main/CITATION.cff).
 Record the actual version or commit used. The README also links the project's
 existing archive DOI; verify that the archive corresponds to your experiment
 before citing a specific release.

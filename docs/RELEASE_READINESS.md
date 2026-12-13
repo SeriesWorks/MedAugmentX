@@ -6,17 +6,17 @@ See [migration](MIGRATION_V1.md) before upgrading a pre-1.0 policy.
 
 ## Version 1.1.0 (published November 26, 2026)
 
-The [v1.1.0 release](https://github.com/mustafamm072/MedAugmentX/releases/tag/v1.1.0)
+The [v1.1.0 release](https://github.com/SeriesWorks/MedAugmentX/releases/tag/v1.1.0)
 points to commit `66ce51cd7b835b1bab5a79d1dfcf6fd3c531029e`. The following
 evidence is specific to that release commit, not to subsequent changes on
 main.
 
 | Verification | Recorded outcome |
 | --- | --- |
-| [CI matrix](https://github.com/mustafamm072/MedAugmentX/actions/runs/45893663432) | All 13 jobs succeeded: Python 3.9–3.14 on Linux, Python 3.12 on macOS and Windows, minimum dependencies, current/minimum framework adapters, quality and package checks. |
-| [Package job](https://github.com/mustafamm072/MedAugmentX/actions/runs/45893663432/job/140162165227) | Build and Twine checks, installed-wheel tests, strict offline Sphinx build, example scripts, notebooks and benchmark smoke checks passed. |
-| [Release workflow](https://github.com/mustafamm072/MedAugmentX/actions/runs/45895420407) | Both build and publish jobs succeeded. The build requires successful CI for the tagged commit and verifies that the package version matches the tag. |
-| [Documentation workflow](https://github.com/mustafamm072/MedAugmentX/actions/runs/45893663440) | Succeeded for the same commit. |
+| [CI matrix](https://github.com/SeriesWorks/MedAugmentX/actions/runs/45893663432) | All 13 jobs succeeded: Python 3.9–3.14 on Linux, Python 3.12 on macOS and Windows, minimum dependencies, current/minimum framework adapters, quality and package checks. |
+| [Package job](https://github.com/SeriesWorks/MedAugmentX/actions/runs/45893663432/job/140162165227) | Build and Twine checks, installed-wheel tests, strict offline Sphinx build, example scripts, notebooks and benchmark smoke checks passed. |
+| [Release workflow](https://github.com/SeriesWorks/MedAugmentX/actions/runs/45895420407) | Both build and publish jobs succeeded. The build requires successful CI for the tagged commit and verifies that the package version matches the tag. |
+| [Documentation workflow](https://github.com/SeriesWorks/MedAugmentX/actions/runs/45893663440) | Succeeded for the same commit. |
 
 Install the published version with `python -m pip install medaugmentx==1.1.0`.
 Read the release notes for changes to seeded outputs and other compatibility

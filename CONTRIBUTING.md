@@ -6,7 +6,7 @@ setup, the project conventions, and what we look for in pull requests.
 ## Development setup
 
 ```bash
-git clone https://github.com/mustafamm072/MedAugmentX.git
+git clone https://github.com/SeriesWorks/MedAugmentX.git
 cd MedAugmentX
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"

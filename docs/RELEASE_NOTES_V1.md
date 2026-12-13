@@ -62,7 +62,7 @@ Python 3.9–3.14 is supported. Frameworks, I/O, plotting and YAML remain option
 ## Upgrade from 0.x
 
 This release changes numerical output for existing policies and seeds. Review the
-[v1 migration guide](https://github.com/mustafamm072/MedAugmentX/blob/v1.0.0/docs/MIGRATION_V1.md)
+[v1 migration guide](https://github.com/SeriesWorks/MedAugmentX/blob/v1.0.0/docs/MIGRATION_V1.md)
 before upgrading. In particular:
 
 - Resize coordinates preserve voxel extent; affine rotations use the physical
@@ -96,6 +96,6 @@ claimed. The numerical geometry checks do not establish anatomical plausibility.
 There is no GPU backend in this release; tensor adapters run through CPU
 NumPy/SciPy processing and are not differentiable.
 
-See the [model cards](https://github.com/mustafamm072/MedAugmentX/blob/v1.0.0/docs/MODEL_CARDS.md),
-[release evidence](https://github.com/mustafamm072/MedAugmentX/blob/v1.0.0/docs/RELEASE_READINESS.md)
-and [full changelog](https://github.com/mustafamm072/MedAugmentX/blob/v1.0.0/CHANGELOG.md).
+See the [model cards](https://github.com/SeriesWorks/MedAugmentX/blob/v1.0.0/docs/MODEL_CARDS.md),
+[release evidence](https://github.com/SeriesWorks/MedAugmentX/blob/v1.0.0/docs/RELEASE_READINESS.md)
+and [full changelog](https://github.com/SeriesWorks/MedAugmentX/blob/v1.0.0/CHANGELOG.md).
