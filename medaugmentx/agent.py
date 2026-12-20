@@ -21,6 +21,7 @@ from medaugmentx import (
     replay_augmentation,
     volume_summary,
 )
+from medaugmentx.agent_schema import DESCRIPTIONS, TOPICS, request_schema, response_schema, validate
 from medaugmentx.serialization import REGISTRY, _make_serialisable, policy_document
 from medaugmentx.studio.catalog import category_of, describe_transform
 from medaugmentx.studio.session import PHANTOMS, PRESETS, PolicyError, StudioSession
@@ -28,24 +29,7 @@ from medaugmentx.studio.session import PHANTOMS, PRESETS, PolicyError, StudioSes
 _SKILL = Path(__file__).parent / "skills" / "medaugmentx"
 _GUIDES = {
     "start": "SKILL.md",
-    **{name: f"references/{name}.md" for name in ("requests", "data", "policies", "training")},
-}
-_SOURCE = {"image", "mask", "resample_mask", "channels", "phantom", "demo_targets"}
-_POLICY = {"policy", "preset", "options"}
-_DRAW = _SOURCE | _POLICY | {"seed", "epoch", "index", "sample_id"}
-_VIEW = _DRAW | {"axis", "position", "mask_alpha", "channel", "window_mode", "window"}
-_FIELDS = {
-    "discover": set(),
-    "guide": {"topic"},
-    "describe": {"name"} | _SOURCE,
-    "policy": _POLICY | {"format"},
-    "inspect": _SOURCE | {"validator"},
-    "apply": _DRAW | {"validator", "output"},
-    "replay": _SOURCE | {"record", "validator", "output"},
-    "preview": _VIEW,
-    "gallery": _VIEW | {"count"},
-    "stress": _DRAW | {"validator", "draws"},
-    "compare": set(inspect.signature(compare_segmentation_policies).parameters),
+    **{name: f"references/{name}.md" for name in TOPICS if name != "start"},
 }
 
 
@@ -54,7 +38,10 @@ def _discover() -> dict[str, Any]:
     for name, cls in REGISTRY.items():
         groups.setdefault(category_of(cls), []).append(name)
     return {
-        "fields": {key: sorted(value) for key, value in _FIELDS.items()},
+        "fields": {
+            key: sorted(request_schema(key, tool=True)["properties"]) for key in DESCRIPTIONS
+        },
+        "actions": DESCRIPTIONS,
         "guides": list(_GUIDES),
         "transforms": groups,
         "phantoms": list(PHANTOMS),
@@ -131,6 +118,19 @@ def _save(path: str, volume: MedVolume) -> None:
         np.savez_compressed(handle, **arrays)
 
 
+def _compile(session: StudioSession, request: dict[str, Any]) -> Transform:
+    if ("preset" in request) == ("policy" in request):
+        raise ValueError("Supply exactly one preset or policy")
+    if "preset" in request:
+        options = request.get("options", {})
+        if "seed" in options or any(type(v) is not bool for v in options.values()):
+            raise ValueError("Preset options must be booleans. Set seed on the draw.")
+        return PRESETS[request["preset"]](**options)
+    if "options" in request:
+        raise ValueError("options requires preset")
+    return session.compile(request["policy"])
+
+
 def _execute(session: StudioSession, action: str, request: dict[str, Any]) -> dict[str, Any]:
     if action in {"inspect", "apply", "replay", "stress"}:
         config = request.get("validator", {})
@@ -139,19 +139,7 @@ def _execute(session: StudioSession, action: str, request: dict[str, Any]) -> di
                 raise ValueError(f"validator.{key} must be a boolean")
         validator = VolumeValidator.from_dict(config)
     if action not in {"inspect", "replay"}:
-        if ("preset" in request) == ("policy" in request):
-            raise ValueError("Supply exactly one preset or policy")
-        transform: Transform
-        if "preset" in request:
-            options = request.get("options", {})
-            if "seed" in options or any(type(v) is not bool for v in options.values()):
-                raise ValueError("Preset options must be booleans. Set seed on the draw.")
-            transform = PRESETS[request["preset"]](**options)
-        else:
-            if "options" in request:
-                raise ValueError("options requires preset")
-            node = request["policy"]
-            transform = session.compile(node)
+        transform = _compile(session, request)
         document = policy_document(transform)
         session.policy = document["pipeline"]
         if action == "policy":
@@ -184,13 +172,40 @@ def _execute(session: StudioSession, action: str, request: dict[str, Any]) -> di
     return result
 
 
+def _preflight(request: dict[str, Any]) -> dict[str, Any]:
+    validate(request)
+    if "validator" in request:
+        VolumeValidator.from_dict(request["validator"])
+    if "samples" in request:
+        from medaugmentx.agent_jobs import check_manifest
+
+        check_manifest(request)
+    with closing(StudioSession()) as session:
+        if "policy" in request or "preset" in request:
+            _compile(session, request)
+        for candidate in request.get("candidates", {}).values():
+            _compile(session, candidate)
+        if "record" in request:
+            session.compile(request["record"]["policy"])
+    return {"valid": True, "action": request["action"]}
+
+
 def _dispatch(request: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(request, dict):
         raise ValueError("Expected a JSON object")
-    action = request.pop("action", None)
-    if action not in _FIELDS:
-        raise ValueError(f"Expected action in {list(_FIELDS)}")
-    unknown = request.keys() - _FIELDS[action]
+    action = request.get("action")
+    if not isinstance(action, str) or action not in DESCRIPTIONS:
+        raise ValueError(f"Expected action in {list(DESCRIPTIONS)}")
+    if action in ("batch", "workflow", "validate"):
+        validate(request)
+        if action == "validate":
+            return _preflight(request["request"])
+        from medaugmentx.agent_jobs import run_job
+
+        return run_job(request)
+    request = request.copy()
+    del request["action"]
+    unknown = request.keys() - request_schema(action, tool=True)["properties"].keys()
     if unknown:
         raise ValueError(f"Unexpected fields for {action}: {sorted(unknown)}")
     for key in ("image", "mask", "output"):
@@ -202,6 +217,8 @@ def _dispatch(request: dict[str, Any]) -> dict[str, Any]:
     for key in ("demo_targets", "resample_mask"):
         if key in request and type(request[key]) is not bool:
             raise ValueError(f"{key} must be a boolean")
+    if action == "schema":
+        return {"request": request_schema(request["target"]), "response": response_schema()}
     if action == "discover":
         return _discover()
     if action == "guide":
@@ -211,7 +228,14 @@ def _dispatch(request: dict[str, Any]) -> dict[str, Any]:
         description = describe_transform(request["name"])
         if description["category"] != "Custom":
             with closing(StudioSession()) as session:
-                if request.keys() & _SOURCE:
+                if request.keys() & {
+                    "image",
+                    "mask",
+                    "phantom",
+                    "demo_targets",
+                    "channels",
+                    "resample_mask",
+                }:
                     _load(session, request)
                 description["template"] = session.new_step(request["name"])
         return description
@@ -228,23 +252,34 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return obj
 
 
+def _failure(exc: Exception) -> dict[str, Any]:
+    error: dict[str, Any] = {"type": type(exc).__name__, "message": str(exc)}
+    if isinstance(exc, PolicyError):
+        error["path"] = exc.path
+    return {"version": 1, "library_version": __version__, "ok": False, "error": error}
+
+
+def run_request(request: dict[str, Any]) -> dict[str, Any]:
+    """Execute one JSON request without mutating the caller's object."""
+    try:
+        json.dumps(request, allow_nan=False)
+        result = _make_serialisable(_dispatch(request))
+        json.dumps(result, allow_nan=False)
+        return {"version": 1, "library_version": __version__, "ok": True, "result": result}
+    except Exception as exc:
+        return _failure(exc)
+
+
 def run_cli(path: str | None) -> int:
     """Keep stdout machine-readable even when a backend rejects a request."""
-    envelope = {"version": 1, "library_version": __version__}
     try:
         if path is None:
             request = {"action": "discover"}
         else:
             raw = sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8")
             request = json.loads(raw, object_pairs_hook=_unique)
-            json.dumps(request, allow_nan=False)
-        result = _make_serialisable(_dispatch(request))
-        response = json.dumps({**envelope, "ok": True, "result": result}, allow_nan=False)
+        response = run_request(request)
     except Exception as exc:
-        error: dict[str, Any] = {"type": type(exc).__name__, "message": str(exc)}
-        if isinstance(exc, PolicyError):
-            error["path"] = exc.path
-        print(json.dumps({**envelope, "ok": False, "error": error}))
-        return 1
-    print(response)
-    return 0
+        response = _failure(exc)
+    print(json.dumps(response, allow_nan=False))
+    return int(not response["ok"])

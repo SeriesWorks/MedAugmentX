@@ -41,6 +41,7 @@ Replace the topic to fetch just the guidance needed for a task.
 
 | Topic | Use it for | Related guide |
 | --- | --- | --- |
+| automation | Connect MCP, preflight a request, run batches and refine policies | [Research guide](RESEARCH_GUIDE.md) |
 | start | Route a task and check assumptions | [Examples](../examples/README.md) |
 | requests | Build JSON requests, interpret failures and verify records | [Research guide](RESEARCH_GUIDE.md) |
 | data | Load files, preserve patient grids, transform targets and channels | [API recipes](API_EXAMPLES.md) |
@@ -52,6 +53,46 @@ objects and custom code. JSON policies resolve registered constructors.
 Treat request files as trusted local jobs. Paths, error messages, rendered
 pixels, histogram parameters, records and archives may be sensitive.
 Run real-data jobs inside the approved data environment.
+
+## MCP, validation and dataset jobs
+
+Install from a checkout with `python -m pip install -e '.[mcp]'` on Python
+3.10+ for all tools, or use the lighter `.[agent]` extra for dataset jobs
+without MCP. Keep the original minimal install for individual CLI actions.
+For an MCP client supporting an mcpServers configuration, use
+
+```json
+{"mcpServers":{"medaugmentx":{"command":"/absolute/path/to/medaugmentx","args":["mcp"]}}}
+```
+
+Use the executable in the installed environment. The server communicates on
+stdio. With no flags, file access is disabled. To opt in, append `--root` and
+a trusted directory to args. Tools use paths relative to that root. Append
+`--allow-write` only for jobs that should create files. Keep other files out
+of the root and connect only clients authorized to receive the images.
+
+```sh
+echo '{"action":"schema","target":"workflow"}' | medaugmentx agent -
+echo '{"action":"validate","request":{"action":"apply","preset":"ct","phantom":"ct"}}' | medaugmentx agent -
+echo '{"action":"batch","samples":[{"id":"a","phantom":"mri"},{"id":"b","phantom":"mri"}],"preset":"mri","seed":12}' | medaugmentx agent -
+echo '{"action":"workflow","samples":[{"id":"c","phantom":"ct"}],"draws":3,"seed":7}' | medaugmentx agent -
+echo '{"action":"guide","topic":"automation"}' | medaugmentx agent -
+```
+
+For MCP, use the corresponding tool such as `medaugmentx_batch` and omit
+the outer action. In Python, `medaugmentx.agent.run_request(request)` returns
+the same response envelope. Validate nested policies with the validate action
+before a large job. Success of a dataset job requires `result.complete`.
+Use a fresh output_dir for verified archives, replay records and a manifest.
+The automation guide covers retries, failed screening, and optional paired
+evaluation using supplied validation predictions. The [agent benchmark](../benchmarks/README.md)
+grades submitted plans on synthetic inputs.
+
+Run `python examples/agent_workflow.py` from an installed checkout for a
+complete synthetic experiment. It trains a baseline and two augmentation
+policies, ranks their predictions on validation patients, verifies the selected
+batch, and scores all frozen models on separate test patients. If neither
+candidate improves validation Dice, the example keeps the unaugmented baseline.
 
 ## Portable skill
 

@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Add `medaugmentx agent` for local JSON discovery, policy templates, inspection,
   previews, stress tests, recorded augmentation, replay and paired segmentation
   comparisons. Package a portable agent skill and runnable Python workflows.
+- Add an optional MCP stdio server, request schemas, preflight checks, batch
+  manifests, policy selection with paired validation scores and a synthetic
+  benchmark for agent plans.
 
 ## [1.1.1] - 2026-12-13
 

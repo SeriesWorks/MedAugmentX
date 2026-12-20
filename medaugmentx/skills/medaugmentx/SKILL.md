@@ -11,6 +11,7 @@ Python environment. From a checkout use `python -m pip install -e .`.
 
 Choose the relevant workflow. Each reference also ships as a JSON `guide` topic.
 
+- [Automation](references/automation.md) for MCP, schemas, dataset batches, validation ranking and policy refinement.
 - [Requests](references/requests.md) for the local JSON protocol, output files, errors and full replay loop.
 - [Data](references/data.md) for DICOM, NIfTI, NumPy, labels, boxes, landmarks, physical grids and registered channels.
 - [Policies](references/policies.md) for modality selection, transforms, validation, Studio, visual QA, export and extensions.

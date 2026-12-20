@@ -10,6 +10,7 @@ PYTHONPATH=. python examples/<name>.py
 
 | Script | What it shows |
 | --- | --- |
+| [`agent_workflow.py`](agent_workflow.py) | Train synthetic models, rank candidates on validation patients, verify a batch and report a separate final comparison. Requires the agent extra. |
 | [`quickstart.py`](quickstart.py) | The MedAugmentX "hello world" — build a `MedVolume`, run a mixed pipeline, inspect the result. |
 | [`spacing_preprocessing.py`](spacing_preprocessing.py) | Standardize spacing, draw reproducible class-balanced training patches and sample back onto the original grid. Core dependencies only. |
 | [`compare_segmentation_policies.py`](compare_segmentation_policies.py) | Train two policies with synchronized channels and compare them on the same synthetic patient holdout. [Results and interpretation](../docs/field-notes/affine-segmentation-comparison.md). Core dependencies only. |

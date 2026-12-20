@@ -59,6 +59,10 @@ workflow topics. Send a JSON request on stdin to run locally without a browser.
 echo '{"action":"stress","phantom":"ct","preset":"ct","draws":5,"seed":7}' | medaugmentx agent -
 ```
 
+Install the `agent` extra for JSON Schema validation, reproducible batches
+and policy selection. The `mcp` extra adds `medaugmentx mcp` for stdio clients
+on Python 3.10+. The server starts with file access disabled.
+
 The [agent guide](docs/AGENT_WORKFLOWS.md) covers policy design, data loading,
 validation, replay, framework integration and evaluation. A portable
 `medaugmentx` skill ships with the package.
