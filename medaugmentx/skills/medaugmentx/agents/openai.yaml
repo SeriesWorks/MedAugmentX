@@ -1,0 +1,4 @@
+interface:
+  display_name: "MedAugmentX"
+  short_description: "Build, test and replay medical image augmentations"
+  default_prompt: "Use $medaugmentx to design and verify a reproducible medical image augmentation policy."

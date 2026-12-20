@@ -53,6 +53,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--version", action="version", version=f"medaugmentx {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
+    agent = commands.add_parser("agent", help="Discover workflows or execute a local JSON request.")
+    agent.add_argument(
+        "request", nargs="?", help="JSON file or - for stdin. Omit to discover workflows."
+    )
+    mcp = commands.add_parser(
+        "mcp", help="Serve agent tools over MCP stdio (phantoms only by default)."
+    )
+    mcp.add_argument("--root", help="Allow local files under this trusted directory.")
+    mcp.add_argument(
+        "--allow-write", action="store_true", help="Allow new output files under --root."
+    )
     studio = commands.add_parser(
         "studio",
         help="Open the local policy studio in a web browser.",
@@ -89,6 +100,18 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.command == "mcp":
+        from medaugmentx.agent_mcp import serve
+
+        try:
+            serve(args.root, args.allow_write)
+        except (ImportError, ValueError, OSError) as exc:
+            parser.error(str(exc))
+        return 0
+    if args.command == "agent":
+        from medaugmentx.agent import run_cli
+
+        return run_cli(args.request)
     if args.mask and not args.image:
         parser.error("--mask requires --image")
     try:

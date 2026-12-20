@@ -1,3 +1,4 @@
+include AGENTS.md
 include README.md
 include CHANGELOG.md
 include CONTRIBUTING.md

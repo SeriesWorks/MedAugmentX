@@ -47,12 +47,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+agent = ["jsonschema>=4.18"]
+mcp = ["jsonschema>=4.18", "mcp>=1.12,<2"]
 dicom = ["pydicom>=2.3"]
 nifti = ["nibabel>=4.0"]
 io = ["pydicom>=2.3", "nibabel>=4.0"]
 docs = ["sphinx>=7,<9", "myst-parser>=2,<5", "furo>=2024.1"]
 notebooks = ["matplotlib>=3.5", "nbformat>=5.7", "nbclient>=0.7", "ipykernel>=6.20"]
 test = [
+    "jsonschema>=4.18",
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "hypothesis>=6.70",
@@ -67,6 +70,7 @@ monai = ["monai>=1.3"]
 torchio = ["torchio>=0.19"]
 frameworks = ["torch>=2.0", "monai>=1.3", "torchio>=0.19"]
 dev = [
+    "jsonschema>=4.18",
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "hypothesis>=6.70",
@@ -94,7 +98,7 @@ include = ["medaugmentx*"]
 exclude = ["tests*", "examples*", "docs*"]
 
 [tool.setuptools.package-data]
-medaugmentx = ["py.typed", "resources/*.json", "studio/static/*"]
+medaugmentx = ["py.typed", "resources/*.json", "skills/medaugmentx/*.md", "skills/medaugmentx/references/*.md", "skills/medaugmentx/agents/*.yaml", "studio/static/*"]
 
 [tool.setuptools.dynamic]
 version = {attr = "medaugmentx._version.__version__"}

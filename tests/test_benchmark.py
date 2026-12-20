@@ -60,3 +60,25 @@ def test_spacing_benchmark_cli_writes_a_nonidentity_policy(tmp_path, shape):
     assert result["policy"]["params"]["spacing"] == (
         [1.25, 0.625, 0.625] if len(shape) == 3 else [0.625, 0.625]
     )
+
+
+def test_agent_plan_scores_and_replay_baseline():
+    pytest.importorskip("jsonschema")
+    spec = importlib.util.spec_from_file_location(
+        "mx_plans", SCRIPT.with_name("agent_workflows.py")
+    )
+    plans = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(plans)
+    report = plans.grade(plans.reference())
+    assert report["tasks_passed"] == 5 and report["mean_accuracy"] == 1
+    assert report["individual_augment_baseline"]["calls"] == 6
+    assert report["tasks"]["augment"]["calls"] == 1
+    bad = plans.grade(
+        {
+            "inspect": [{"action": "inspect", "phantom": "mri"}],
+            "augment": plans.baseline(),
+            "stress": [{"action": "inspect", "image": "forbidden.npy"}],
+        }
+    )
+    assert bad["completion_rate"] == 2 / 5 and bad["tasks_passed"] == 1
+    assert not bad["tasks"]["inspect"]["passed"] and bad["tasks"]["augment"]["passed"]

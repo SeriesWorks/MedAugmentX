@@ -79,7 +79,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -e '.[test,viz,docs,notebooks]' build twine
+      - run: python -m pip install -e '.[test,viz,docs,notebooks,mcp]' build twine
+      - run: python -m pytest tests/test_agent_mcp.py
+      - run: python benchmarks/agent_workflows.py
+      - run: python examples/agent_workflow.py
       - run: python -m build
       - run: python -m twine check dist/*
       - name: Test installed wheel outside checkout

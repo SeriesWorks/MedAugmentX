@@ -54,3 +54,31 @@ For a deployment decision, repeat a preregistered ablation on patient-separated
 training/validation/test cohorts, keep evaluation preprocessing fixed, assess
 rare classes and scanner/site shifts, and report uncertainty and Guard fallback
 rates. Real scanner/cohort evaluation has not been performed in this repository.
+
+## Agent workflows
+
+From an installed checkout with the agent extra, run
+
+```sh
+python benchmarks/agent_workflows.py --prompts
+python benchmarks/agent_workflows.py
+python benchmarks/agent_workflows.py --plans plans.json
+```
+
+Give the prompts to an agent with the tool inventory. Ask for a JSON object
+mapping each task name to a list of 1–12 CLI request objects. For example,
+the inspect entry can be `"inspect":[{"action":"inspect","phantom":"ct"}]`.
+A replay step can set record to `"$previous_record"` to use the preceding
+apply result. Run only trusted plans. File inputs and outputs are disabled,
+but resource-intensive transforms can still exhaust memory.
+
+Without plans the harness runs a scripted reference. It checks discovery,
+annotations, stress counts, verified hashes and fallback behavior. It reports
+the fraction of plans that executed, mean per-task check accuracy, fully
+correct tasks, requested calls and in-process execution times. Missing tasks
+score zero. Any incomplete score exits nonzero. Compare submitted plans under
+identical conditions and record the model, prompt and tool access separately.
+Timing excludes agent deliberation and transport. The individual augmentation
+baseline uses three apply/replay pairs. A single batch must produce identical
+verified fingerprints for all three IDs. Scripted results measure tool
+behavior and call counts. They cannot demonstrate an improvement in model accuracy.
