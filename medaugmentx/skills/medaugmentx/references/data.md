@@ -38,13 +38,19 @@ from medaugmentx.transforms import ResampleToSpacing, ResampleToGrid, ClassBalan
 
 mask = np.zeros((8, 24, 32), dtype=np.uint8)
 mask[2:6, 6:18, 8:24] = 3
-v = MedVolume(mask.astype("float32"), mask=mask, affine=np.diag([2., 1., 1., 1.]),
-              keypoints=np.array([[3., 9., 12.]]), keypoint_labels=np.array([3]),
-              bboxes=np.array([[2., 6., 8., 5., 17., 23.]]), bbox_labels=np.array([3]))
+v = MedVolume(
+    mask.astype("float32"),
+    mask=mask,
+    affine=np.diag([2.0, 1.0, 1.0, 1.0]),
+    keypoints=np.array([[3.0, 9.0, 12.0]]),
+    keypoint_labels=np.array([3]),
+    bboxes=np.array([[2.0, 6.0, 8.0, 5.0, 17.0, 23.0]]),
+    bbox_labels=np.array([3]),
+)
 world = v.index_to_world(v.keypoints)
-prepared = ResampleToSpacing(1., max_voxels=1000000)(v)
+prepared = ResampleToSpacing(1.0, max_voxels=1000000)(v)
 np.testing.assert_allclose(prepared.world_to_index(world), prepared.keypoints)
-crop = ClassBalancedCrop((8, 16, 16), labels=(3,), foreground_prob=1.)
+crop = ClassBalancedCrop((8, 16, 16), labels=(3,), foreground_prob=1.0)
 patch = apply_for_sample(crop, prepared, seed=42, sample_id="demo")
 patch = patch.remove_out_of_bounds_targets(min_visibility=0.25)
 assert patch.shape == (8, 16, 16) and 3 in patch.mask

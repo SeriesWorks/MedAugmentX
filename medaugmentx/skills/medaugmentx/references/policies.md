@@ -33,7 +33,13 @@ with `iter_pipeline` or `pipeline_summary`. Edit a node then regenerate its
 document. Keep existing document hashes intact when loading.
 
 ```python
-from medaugmentx import Guard, VolumeValidator, iter_pipeline, record_augmentation, replay_augmentation
+from medaugmentx import (
+    Guard,
+    VolumeValidator,
+    iter_pipeline,
+    record_augmentation,
+    replay_augmentation,
+)
 from medaugmentx.phantoms import ct_phantom
 from medaugmentx.presets import ct_pipeline
 from medaugmentx.serialization import from_json, to_json
@@ -74,6 +80,7 @@ from medaugmentx.serialization import register_transform, to_json, from_json
 from medaugmentx.phantoms import mri_phantom
 import numpy as np
 
+
 @register_transform
 class DemoOffset(Transform):
     def apply(self, volume):
@@ -81,6 +88,7 @@ class DemoOffset(Transform):
 
     def to_dict(self):
         return {"name": type(self).__name__, "params": {"p": self.p, "seed": self._seed}}
+
 
 v = mri_phantom()
 step = DemoOffset(seed=8)

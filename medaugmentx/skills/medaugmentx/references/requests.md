@@ -57,15 +57,19 @@ import json
 import subprocess
 import sys
 
+
 def request(action, **fields):
     process = subprocess.run(
         [sys.executable, "-m", "medaugmentx.cli", "agent", "-"],
-        input=json.dumps(dict(action=action, **fields)), text=True, capture_output=True
+        input=json.dumps(dict(action=action, **fields)),
+        text=True,
+        capture_output=True,
     )
     reply = json.loads(process.stdout)
     if not reply["ok"]:
         raise ValueError(reply["error"])
     return reply["result"]
+
 
 source = {"phantom": "mri"}
 document = request("policy", preset="mri")["policy"]
