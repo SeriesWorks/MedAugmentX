@@ -53,6 +53,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--version", action="version", version=f"medaugmentx {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
+    agent = commands.add_parser("agent", help="Discover workflows or execute a local JSON request.")
+    agent.add_argument(
+        "request", nargs="?", help="JSON file or - for stdin. Omit to discover workflows."
+    )
     studio = commands.add_parser(
         "studio",
         help="Open the local policy studio in a web browser.",
@@ -89,6 +93,10 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.command == "agent":
+        from medaugmentx.agent import run_cli
+
+        return run_cli(args.request)
     if args.mask and not args.image:
         parser.error("--mask requires --image")
     try:

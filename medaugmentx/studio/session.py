@@ -787,6 +787,10 @@ class StudioSession:
 
     def record(self, request: Mapping[str, Any]) -> dict[str, Any]:
         """Exact replay record for one draw (see ``replay_augmentation``)."""
+        return self.record_with_output(request)[1]
+
+    def record_with_output(self, request: Mapping[str, Any]) -> tuple[MedVolume, dict[str, Any]]:
+        """Return both the seeded draw and its replay record without a second execution."""
         with self._lock:
             volume = self._require_volume()
             draw = self._draw_options(request)
@@ -799,8 +803,8 @@ class StudioSession:
                     augmentation_index=draw["index"],
                 )
             )
-            _, record = record_augmentation(transform, volume)
-            return _make_serialisable(record)
+            output, record = record_augmentation(transform, volume)
+            return output, _make_serialisable(record)
 
     # --------------------------------------------------------- import/export
     def export(self, node: Any, fmt: str) -> dict[str, Any]:

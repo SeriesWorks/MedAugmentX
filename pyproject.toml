@@ -94,7 +94,7 @@ include = ["medaugmentx*"]
 exclude = ["tests*", "examples*", "docs*"]
 
 [tool.setuptools.package-data]
-medaugmentx = ["py.typed", "resources/*.json", "studio/static/*"]
+medaugmentx = ["py.typed", "resources/*.json", "skills/medaugmentx/*.md", "skills/medaugmentx/references/*.md", "skills/medaugmentx/agents/*.yaml", "studio/static/*"]
 
 [tool.setuptools.dynamic]
 version = {attr = "medaugmentx._version.__version__"}

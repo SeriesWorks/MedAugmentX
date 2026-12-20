@@ -104,10 +104,10 @@ def _restore_array(array: np.ndarray, spec: _ArraySpec, affine: np.ndarray | Non
     tensor = torch.as_tensor(np.ascontiguousarray(out), device=spec.template.device)
     if spec.preserve_dtype:
         if not spec.template.dtype.is_floating_point and spec.template.dtype != torch.bool:
-            bounds = torch.iinfo(spec.template.dtype)
+            torch_bounds = torch.iinfo(spec.template.dtype)
             if tensor.is_floating_point():
                 tensor = torch.round(tensor)  # casting alone truncates toward zero
-            tensor = tensor.clamp(bounds.min, bounds.max)
+            tensor = tensor.clamp(torch_bounds.min, torch_bounds.max)
         tensor = tensor.to(spec.template.dtype)
     if hasattr(spec.template, "applied_operations") and hasattr(spec.template, "affine"):
         from monai.data import MetaTensor
@@ -117,7 +117,8 @@ def _restore_array(array: np.ndarray, spec: _ArraySpec, affine: np.ndarray | Non
         metadata = copy.deepcopy(spec.template.meta)
         metadata.pop("affine", None)
         metadata["medaugmentx_noninvertible"] = True
-        tensor = MetaTensor(tensor, affine=affine, meta=metadata, applied_operations=[])
+        grid = None if affine is None else torch.as_tensor(affine, dtype=torch.float64)
+        tensor = MetaTensor(tensor, affine=grid, meta=metadata, applied_operations=[])
     return tensor
 
 

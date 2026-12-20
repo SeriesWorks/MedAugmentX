@@ -50,6 +50,19 @@ The core package needs only NumPy and SciPy. For DICOM and NIfTI, install
 `medaugmentx[io]`. Install the `torch`, `monai`, or `torchio` extra for
 the corresponding framework. Policy Studio ships with the core package.
 
+## Agent workflows
+
+Run `medaugmentx agent` to discover transforms, parameters, presets and
+workflow topics. Send a JSON request on stdin to run locally without a browser.
+
+```sh
+echo '{"action":"stress","phantom":"ct","preset":"ct","draws":5,"seed":7}' | medaugmentx agent -
+```
+
+The [agent guide](docs/AGENT_WORKFLOWS.md) covers policy design, data loading,
+validation, replay, framework integration and evaluation. A portable
+`medaugmentx` skill ships with the package.
+
 ## Quick start
 
 Apply a 3D spatial transform and MRI-style noise to a synthetic image with a
