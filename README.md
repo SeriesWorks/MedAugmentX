@@ -63,7 +63,13 @@ Install the `agent` extra for JSON Schema validation, reproducible batches
 and policy selection. The `mcp` extra adds `medaugmentx mcp` for stdio clients
 on Python 3.10+. The server starts with file access disabled.
 
-The [agent guide](docs/AGENT_WORKFLOWS.md) covers policy design, data loading,
+```sh
+python -m pip install "medaugmentx[agent]==1.2.0"
+# For an MCP client, install the mcp extra instead. It includes the agent tools.
+python -m pip install "medaugmentx[mcp]==1.2.0"
+```
+
+The [agent guide](https://seriesworks.github.io/MedAugmentX/docs/AGENT_WORKFLOWS.html) covers policy design, data loading,
 validation, replay, framework integration and evaluation. A portable
 `medaugmentx` skill ships with the package.
 
