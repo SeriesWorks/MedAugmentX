@@ -139,6 +139,9 @@ def test_paired_ranking(tmp_path):
         and result["evaluation"]["policies"]["blur"]["delta_vs_baseline"] == 0.5
     )
     assert run_request({**job, "min_gain": 0.6})["result"]["selected"] is None
+    screen = run_request({**job, "action": "screen"})["result"]
+    assert screen["selected"] == "blur"
+    assert screen["rounds"][1]["reason"] == "insufficient_validation_gain"
     evaluation["train_patients"] = ["v1"]
     assert not run_request(job)["ok"]
 
@@ -152,3 +155,109 @@ def test_failed_write_does_not_publish_record(tmp_path, monkeypatch):
     result = run("batch", samples=SAMPLES[:1], policy=POLICY, output_dir=str(target))
     assert result["failed"] == 1
     assert [p.name for p in target.iterdir()] == ["manifest.json"]
+
+
+def test_screen_to_batch(monkeypatch):
+    from medaugmentx import agent_jobs
+
+    candidates = {"blur": {"policy": {"name": "GaussianBlur"}}, "noise": {"policy": POLICY}}
+    settings = {"samples": SAMPLES, "seed": 12, "epoch": 4, "index": 7}
+    job = dict(**settings, candidates=candidates, candidate_order=["noise", "blur"], draws=2)
+    loads = []
+    load = agent_jobs._load
+
+    def track(session, sample):
+        loads.append(sample["id"])
+        return load(session, sample)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(agent_jobs, "_load", track)
+        patch.setattr(agent_jobs, "_batch", lambda *args: pytest.fail("unexpected batch"))
+        plan = run("validate", request={"action": "screen", **job})["plan"]
+        assert not loads
+        assert plan == {
+            "samples": 2,
+            "candidate_order": ["noise", "blur"],
+            "max_screening_draws": 8,
+            "max_batch_draws": 0,
+            "max_replays": 0,
+            "writes_requested": False,
+        }
+        report = run("screen", **job)
+        assert loads == ["one", "two"] * 2  # Inspection, then one pass for both candidates.
+    assert report["complete"] and report["selected"] == "noise" and "batch" not in report
+    assert [r["name"] for r in report["rounds"]] == job["candidate_order"]
+    for review in report["rounds"]:
+        assert review["eligible"] and review["totals"]["passed"] == 4
+        assert [(a["sample_id"], a["seed"], a["epoch"], a["index"]) for a in review["audits"]] == [
+            (s["id"], 12, 4, 7) for s in SAMPLES
+        ]
+    batch = run("batch", **settings, policy=report["selected_policy"])
+    workflow = run("workflow", **job)
+    assert workflow["selected"] == "noise" and len(workflow["rounds"]) == 1
+    assert batch["complete"] and batch["items"] == workflow["batch"]["items"]
+    assert batch["policy"]["policy_sha256"] == report["rounds"][0]["policy_sha256"]
+
+
+def test_screen_rejections(tmp_path):
+    target = tmp_path / "out"
+    job = {
+        "action": "screen",
+        "samples": SAMPLES,
+        "draws": 1,
+        "candidates": {"crop": {"policy": {"name": "CenterCrop", "params": {"size": [1, 1]}}}},
+    }
+    for extra in [
+        {"output_dir": str(target)},
+        {"candidate_order": []},
+        {"candidate_order": ["crop", "crop"]},
+        {"candidate_order": ["unknown"]},
+    ]:
+        assert not run_request({**job, **extra})["ok"]
+        assert not run_request({"action": "validate", "request": {**job, **extra}})["ok"]
+    assert not target.exists()
+    result = run_request(job)["result"]
+    assert not result["complete"] and result["reason"] == "no_eligible_policy"
+    assert "selected_policy" not in result
+    invalid = {
+        **job,
+        "candidates": {"broken": {"policy": {"name": "GaussianBlur", "params": {"typo": 1}}}},
+    }
+    error = run_request({"action": "validate", "request": invalid})["error"]
+    assert "broken" in error["message"] and error["path"] == []
+
+
+def test_comparison_preflight_without_files(monkeypatch):
+    monkeypatch.setattr(np, "load", lambda *a, **kw: pytest.fail("unexpected read"))
+    paths = {"a": "missing.npy"}
+    evaluation = {
+        "references": paths,
+        "labels": [1],
+        "case_to_patient": {"a": "held"},
+        "train_patients": ["train"],
+        "predictions": {"baseline": {"0": paths}, "noise": {"0": paths}},
+    }
+    for action in ("compare", "screen", "workflow"):
+        job = (
+            {"action": action, **evaluation}
+            if action == "compare"
+            else {
+                "action": action,
+                "samples": SAMPLES,
+                "evaluation": evaluation,
+                "candidates": {"noise": {"policy": POLICY}},
+            }
+        )
+        assert run("validate", request=job)["valid"]
+        for change in [
+            {"train_patients": ["held"]},
+            {"predictions": {"baseline": {"0": paths}, "noise": {"1": paths}}},
+            {"predictions": {"baseline": {"0": paths}, "noise": {"0": {"b": "missing.npy"}}}},
+        ]:
+            invalid = (
+                {**job, **change}
+                if action == "compare"
+                else {**job, "evaluation": {**evaluation, **change}}
+            )
+            assert not run_request({"action": "validate", "request": invalid})["ok"]
+            assert not run_request(invalid)["ok"]

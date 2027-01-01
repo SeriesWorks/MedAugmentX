@@ -52,6 +52,11 @@ the corresponding framework. Policy Studio ships with the core package.
 
 ## Agent workflows
 
+[Try the five-minute tutorial](docs/AGENT_QUICKSTART.md) with Codex, Claude Code
+or Cursor. Compare two MRI policies and verify a draw using synthetic data.
+The [agent benchmark](benchmarks/README.md#agent-workflows) scores submitted
+plans for task completion, error recovery and tool use.
+
 Run `medaugmentx agent` to discover transforms, parameters, presets and
 workflow topics. Send a JSON request on stdin to run locally without a browser.
 
@@ -68,6 +73,10 @@ python -m pip install "medaugmentx[agent]==1.2.0"
 # For an MCP client, install the mcp extra instead. It includes the agent tools.
 python -m pip install "medaugmentx[mcp]==1.2.0"
 ```
+
+From this checkout, install `python -m pip install -e '.[agent]'` to try
+`screen`. It compares candidates without writing files. Review the results
+before passing the selected policy to `batch`.
 
 The [agent guide](https://seriesworks.github.io/MedAugmentX/docs/AGENT_WORKFLOWS.html) covers policy design, data loading,
 validation, replay, framework integration and evaluation. A portable

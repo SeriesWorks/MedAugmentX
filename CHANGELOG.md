@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Add a five-minute phantom tutorial and a project configuration helper for
+  Codex, Claude Code and Cursor. Extend the agent benchmark with two repair
+  tasks, executed call counts and a verified call savings comparison.
+- Compare qualifying augmentation policies without writing files using the
+  agent `screen` action. Set `candidate_order` for deterministic selection
+  across clients and inspect dataset draw limits with `validate`.
+- Check paired prediction coverage and patient split overlap during agent
+  preflight before loading label maps.
+
 ## [1.2.0] - 2026-12-20
 
 ### Added

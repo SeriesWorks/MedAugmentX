@@ -112,6 +112,7 @@ See :doc:`release evidence <../RELEASE_READINESS>`.
    :caption: Guides
    :hidden:
 
+   Five-minute agent tutorial <../AGENT_QUICKSTART>
    Agent workflows <../AGENT_WORKFLOWS>
    Policy Studio <../STUDIO>
    Version 1 migration <../MIGRATION_V1>

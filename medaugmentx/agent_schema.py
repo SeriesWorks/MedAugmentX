@@ -27,6 +27,7 @@ DESCRIPTIONS = {
     "stress": "Audit multiple draws for failures, branch coverage and timing.",
     "compare": "Compare paired segmentation predictions from local NPY files.",
     "batch": "Apply a policy to a manifest of samples. Optionally write verified NPZs and records.",
+    "screen": "Compare all qualifying candidates on matched draws and return the selected policy without running a batch or writing files.",
     "workflow": "Inspect samples, evaluate and refine candidate policies, then verify the selected draws.",
 }
 TEXT = {"type": "string", "pattern": r"\S"}
@@ -147,11 +148,11 @@ def request_schema(action: str, *, tool: bool = False) -> Schema:
         parts.append(_source(action == "describe"))
     if action in ("apply", "preview", "gallery", "stress", "policy", "batch"):
         parts.append(_policy())
-    if action in ("apply", "preview", "gallery", "stress", "workflow", "batch"):
+    if action in ("apply", "preview", "gallery", "stress", "screen", "workflow", "batch"):
         parts.append(obj({"seed": NAT, "epoch": NAT, "index": NAT}))
-        if action not in ("batch", "workflow"):
+        if action not in ("batch", "screen", "workflow"):
             parts.append(obj({"sample_id": {"oneOf": [TEXT, {"type": "integer"}]}}))
-    if action in ("inspect", "apply", "replay", "stress", "batch", "workflow"):
+    if action in ("inspect", "apply", "replay", "stress", "batch", "screen", "workflow"):
         parts.append(obj({"validator": _validator()}))
     if action in ("apply", "replay"):
         parts.append(obj({"output": {"type": "string", "pattern": r"\.npz$"}}))
@@ -168,11 +169,13 @@ def request_schema(action: str, *, tool: bool = False) -> Schema:
                 }
             )
         )
-    if action in ("batch", "workflow"):
+    if action in ("batch", "screen", "workflow"):
         sample = _source()
         sample["properties"]["id"] = {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$"}
         sample["required"] = ["id"]
-        parts.append(obj({"samples": array(sample), "output_dir": TEXT}, "samples"))
+        parts.append(obj({"samples": array(sample)}, "samples"))
+        if action != "screen":
+            parts.append(obj({"output_dir": TEXT}))
     compare = obj(
         {
             "references": mapping(TEXT),
@@ -224,12 +227,13 @@ def request_schema(action: str, *, tool: bool = False) -> Schema:
                 "modality": {"enum": list(PRESETS)},
                 "candidates": {**mapping(_policy()), "maxProperties": 16},
                 "draws": {"type": "integer", "minimum": 1, "maximum": MAX_STRESS_DRAWS},
+                "candidate_order": {**array(TEXT), "uniqueItems": True},
                 "evaluation": compare,
                 "min_gain": UNIT,
             }
         ),
     }
-    parts.append(extra.get(action, obj({})))
+    parts.append(extra.get("workflow" if action == "screen" else action, obj({})))
     schema = obj({}) if tool else obj({"action": {"const": action}}, "action")
     schema.update({"$schema": DRAFT, "description": DESCRIPTIONS[action], "allOf": []})
     for part in parts:
@@ -250,8 +254,12 @@ def request_schema(action: str, *, tool: bool = False) -> Schema:
         )
     if not schema["allOf"]:
         del schema["allOf"]
-    if action == "workflow":
-        schema["dependentRequired"] = {"evaluation": ["candidates"], "min_gain": ["evaluation"]}
+    if action in ("screen", "workflow"):
+        schema["dependentRequired"] = {
+            "candidate_order": ["candidates"],
+            "evaluation": ["candidates"],
+            "min_gain": ["evaluation"],
+        }
     return schema
 
 

@@ -70,15 +70,28 @@ def test_agent_plan_scores_and_replay_baseline():
     plans = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(plans)
     report = plans.grade(plans.reference())
-    assert report["tasks_passed"] == 5 and report["mean_accuracy"] == 1
+    assert report["tasks_passed"] == 7 and report["mean_accuracy"] == 1
     assert report["individual_augment_baseline"]["calls"] == 6
     assert report["tasks"]["augment"]["calls"] == 1
+    assert report["recovery"] == {"cases": 2, "recovered": 2, "rate": 1.0}
+    assert report["augment_calls_saved"] == 5
+    assert report["executed_calls"] == 7
+    assert all(report["tasks"][k]["preflight_error"] for k in plans.REJECTED)
     bad = plans.grade(
         {
             "inspect": [{"action": "inspect", "phantom": "mri"}],
             "augment": plans.baseline(),
+            "repair_draws": plans.reference()["repair_draws"],
+            "repair_ids": plans.reference()["augment"],
             "stress": [{"action": "inspect", "image": "forbidden.npy"}],
         }
     )
-    assert bad["completion_rate"] == 2 / 5 and bad["tasks_passed"] == 1
+    assert bad["completion_rate"] == 4 / 7 and bad["tasks_passed"] == 2
     assert not bad["tasks"]["inspect"]["passed"] and bad["tasks"]["augment"]["passed"]
+    assert bad["recovery"]["rate"] == 0.5
+    assert bad["augment_calls_saved"] == 0
+    assert bad["tasks"]["stress"]["executed_calls"] == 0
+    incomplete = plans.grade({"augment": [None]})
+    assert incomplete["augment_calls_saved"] is None
+    assert incomplete["executed_calls"] == 0
+    assert incomplete["recovery"]["rate"] == 0

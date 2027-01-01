@@ -23,6 +23,10 @@ Start with a matching phantom if no data was supplied. For example,
 echo '{"action":"stress","phantom":"xray","preset":"dxr","seed":7,"draws":4}' | python -m medaugmentx.cli agent -
 ```
 
+For dataset jobs, use `validate` to check the planned draw count. Use `screen`
+to review candidates before passing `selected_policy` to `batch`. Use
+`workflow` when the first eligible candidate should run automatically.
+
 Confirm the array order, modality, target types, intensity units and whether
 laterality matters before adapting a policy. Inspect the real input separately
 when authorized. Check validation issues and the applied branches. Verify a

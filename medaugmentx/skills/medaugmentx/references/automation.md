@@ -36,6 +36,33 @@ without file I/O on scans. Transform-specific parameter checks happen in
 the constructors. Preflight cannot verify file contents, output permissions,
 registration or data-dependent compatibility.
 
+For batch, screen and workflow, inspect `result.plan`. It reports sample
+count, maximum screening draws, maximum batch draws, maximum replays and
+whether writes were requested. These are upper bounds on top-level calls.
+Retries inside a transform and the cost of each draw vary. The candidate
+order precedes any score ranking. For compare and nested evaluation, preflight
+also checks case coverage, matching training seeds and disjoint patient splits.
+
+## Compare before running a batch
+
+```json
+{"action":"screen","samples":[{"id":"a","phantom":"mri"}],"draws":2,"seed":7,"candidates":{"noise":{"policy":{"name":"GaussianNoise","params":{"std":0.01}}},"blur":{"policy":{"name":"GaussianBlur","params":{"sigma":0.5}}}},"candidate_order":["blur","noise"]}
+```
+
+Use `screen` for a read-only review. It accepts the workflow fields below
+except `output_dir`. After input checks it tests every candidate that meets
+the optional score threshold, even after one passes. Each candidate uses
+the same sample IDs, seed, epoch and consecutive indices. Inspect `rounds`
+for per-candidate totals and per-sample audits. A skipped round gives a reason.
+A truncated audit makes that candidate ineligible.
+
+Here `complete=true` means at least one policy passed screening. No batch
+or replay has run. Review `selected` and pass the full `selected_policy`
+document as `policy` in a separate batch with the same samples, validator,
+seed, epoch and starting index. If nothing qualifies, check `reason` and
+`inspection` before retrying. Structural success alone cannot establish
+a training benefit.
+
 ## Process a dataset
 
 ```json
@@ -67,7 +94,10 @@ Without candidates, try the modality preset followed by a fixed Gaussian
 blur if the preset fails. Review whether either is appropriate. The default
 search is structural. Provide ordered candidates to constrain the alternatives.
 Each candidate is a policy or preset specification, with up to 16 candidates.
-Use a client that preserves key order. The workflow checks the inputs, then
+For both screen and workflow, set `candidate_order` to an array containing
+each candidate name once. Otherwise JSON key order determines priority.
+With evaluation, higher gains take priority and this order breaks ties.
+The workflow checks the inputs, then
 tries candidates in order until every requested draw passes on every sample.
 Review warnings, branch rates, exceptions and truncation in rounds. Inspect
 selected and batch.complete. No eligible candidate means no output directory.
