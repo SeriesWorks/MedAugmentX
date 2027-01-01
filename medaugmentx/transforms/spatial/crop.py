@@ -71,7 +71,8 @@ class AnatomicCrop(Transform):
         if bias:
             assert foreground_mask is not None
             indices = np.flatnonzero(foreground_mask)
-            anchor = np.unravel_index(indices[int(self.rng.integers(len(indices)))], shape)
+            flat = indices[int(self.rng.integers(len(indices)))]
+            anchor = tuple(int(i) for i in np.unravel_index(flat, shape))
         return _sample_crop_origin(self.rng, shape, size, anchor)
 
     def apply(self, volume: MedVolume) -> MedVolume:
@@ -175,7 +176,7 @@ class ClassBalancedCrop(Transform):
                 label = present[int(self.rng.integers(len(present)))]
                 indices = np.flatnonzero(volume.mask == label)
                 flat = indices[int(self.rng.integers(len(indices)))]
-                anchor = np.unravel_index(flat, volume.shape)
+                anchor = tuple(int(i) for i in np.unravel_index(flat, volume.shape))
 
         start = _sample_crop_origin(self.rng, volume.shape, source_size, anchor)
         origin = tuple(o - (s - n) // 2 for o, s, n in zip(start, self.size, source_size))
