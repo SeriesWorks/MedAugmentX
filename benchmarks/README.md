@@ -62,6 +62,7 @@ From an installed checkout with the agent extra, run
 ```sh
 python benchmarks/agent_workflows.py --prompts
 python benchmarks/agent_workflows.py
+python benchmarks/agent_workflows.py --reference
 python benchmarks/agent_workflows.py --plans plans.json
 ```
 
@@ -82,3 +83,28 @@ Timing excludes agent deliberation and transport. The individual augmentation
 baseline uses three apply/replay pairs. A single batch must produce identical
 verified fingerprints for all three IDs. Scripted results measure tool
 behavior and call counts. They cannot demonstrate an improvement in model accuracy.
+
+### Interpret a version 2 report
+
+Use `--reference` to print editable example plans. For an independent
+assessment, show the agent only `--prompts` and discovery, then save its
+JSON answer as `plans.json` outside the checkout and pass its path to
+`--plans`. Version 2 adds two tasks to the original five. Earlier submissions
+need entries for `repair_draws` and `repair_ids` to receive full credit.
+
+| Metric | What counts |
+| --- | --- |
+| `completion_rate` | Fraction of the seven plans that executed without a request failure. An incorrect result can still complete. |
+| `tasks_passed` | Plans satisfying every task check. |
+| `recovery.rate` | Fraction of two rejected preflights followed by a correct submitted repair. Missing repairs score zero. |
+| `executed_calls` | Submitted steps reaching the request runner, excluding the harness baseline and injected failures. `total_calls` counts proposed steps. |
+| `augment_calls_saved` | Six individual calls minus executed augmentation calls, reported only when verified hashes match. |
+| `elapsed_ms` | One in-process observation per executed plan. Repeat on matching hardware before comparing times. |
+
+The harness injects a zero draw count and a case-insensitive ID collision
+and records each `preflight_error`. Submit only the corrected steps. This
+tests repair of known faults in a static plan. It does not measure live
+dialogue or autonomous retries. The scripted reference targets seven passes,
+two recoveries and five calls saved on augmentation. To check the grader,
+change the repaired draw count to two. The stress request can still execute,
+but the repair fails and the recovery rate drops to 0.5.

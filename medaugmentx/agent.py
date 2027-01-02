@@ -22,6 +22,7 @@ from medaugmentx import (
     volume_summary,
 )
 from medaugmentx.agent_schema import DESCRIPTIONS, TOPICS, request_schema, response_schema, validate
+from medaugmentx.evaluation import _validate_comparison
 from medaugmentx.serialization import REGISTRY, _make_serialisable, policy_document
 from medaugmentx.studio.catalog import category_of, describe_transform
 from medaugmentx.studio.session import PHANTOMS, PRESETS, PolicyError, StudioSession
@@ -85,18 +86,31 @@ def _load(session: StudioSession, request: dict[str, Any]) -> MedVolume:
     return session.volume
 
 
-def _compare(request: dict[str, Any]) -> dict[str, Any]:
-    def maps(paths: dict[str, str]) -> dict[str, np.ndarray]:
-        return {key: np.load(path, allow_pickle=False) for key, path in paths.items()}
-
+def _comparison_paths(request: dict[str, Any]) -> dict[str, Any]:
+    """Normalize JSON seed keys and check pairing before opening any arrays."""
     predictions = {}
-    for name, runs in request.pop("predictions").items():
+    for name, runs in request["predictions"].items():
         if any(
             not seed.isascii() or not seed.isdecimal() or str(int(seed)) != seed for seed in runs
         ):
             raise ValueError("Training seed keys must be canonical non-negative integers")
-        predictions[name] = {int(seed): maps(paths) for seed, paths in runs.items()}
-    return compare_segmentation_policies(maps(request.pop("references")), predictions, **request)
+        predictions[name] = {int(seed): paths for seed, paths in runs.items()}
+    fields = {k: v for k, v in request.items() if k != "action"}
+    fields["predictions"] = predictions
+    _validate_comparison(**fields)
+    return fields
+
+
+def _compare(request: dict[str, Any]) -> dict[str, Any]:
+    def maps(paths: dict[str, str]) -> dict[str, np.ndarray]:
+        return {key: np.load(path, allow_pickle=False) for key, path in paths.items()}
+
+    fields = _comparison_paths(request)
+    predictions = {
+        name: {seed: maps(paths) for seed, paths in runs.items()}
+        for name, runs in fields.pop("predictions").items()
+    }
+    return compare_segmentation_policies(maps(fields.pop("references")), predictions, **fields)
 
 
 def _save(path: str, volume: MedVolume) -> None:
@@ -176,18 +190,19 @@ def _preflight(request: dict[str, Any]) -> dict[str, Any]:
     validate(request)
     if "validator" in request:
         VolumeValidator.from_dict(request["validator"])
+    result = {"valid": True, "action": request["action"]}
+    if request["action"] == "compare":
+        _comparison_paths(request)
     if "samples" in request:
-        from medaugmentx.agent_jobs import check_manifest
+        from medaugmentx.agent_jobs import plan_job
 
-        check_manifest(request)
+        return {**result, "plan": plan_job(request)}
     with closing(StudioSession()) as session:
         if "policy" in request or "preset" in request:
             _compile(session, request)
-        for candidate in request.get("candidates", {}).values():
-            _compile(session, candidate)
         if "record" in request:
             session.compile(request["record"]["policy"])
-    return {"valid": True, "action": request["action"]}
+    return result
 
 
 def _dispatch(request: dict[str, Any]) -> dict[str, Any]:
@@ -196,7 +211,7 @@ def _dispatch(request: dict[str, Any]) -> dict[str, Any]:
     action = request.get("action")
     if not isinstance(action, str) or action not in DESCRIPTIONS:
         raise ValueError(f"Expected action in {list(DESCRIPTIONS)}")
-    if action in ("batch", "workflow", "validate"):
+    if action in ("batch", "screen", "workflow", "validate"):
         validate(request)
         if action == "validate":
             return _preflight(request["request"])

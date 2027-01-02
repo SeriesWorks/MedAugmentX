@@ -10,6 +10,8 @@ PYTHONPATH=. python examples/<name>.py
 
 | Script | What it shows |
 | --- | --- |
+| [`agent_quickstart.py`](agent_quickstart.py) | Screen two MRI policies and verify a draw in memory with the agent extra. |
+| [`agent_config.py`](agent_config.py) | Print [project MCP settings](../docs/AGENT_QUICKSTART.md) for Codex, Claude Code or Cursor. |
 | [`agent_workflow.py`](agent_workflow.py) | Train synthetic models, rank candidates on validation patients, verify a batch and report a separate final comparison. Requires the agent extra. |
 | [`quickstart.py`](quickstart.py) | The MedAugmentX "hello world" — build a `MedVolume`, run a mixed pipeline, inspect the result. |
 | [`spacing_preprocessing.py`](spacing_preprocessing.py) | Standardize spacing, draw reproducible class-balanced training patches and sample back onto the original grid. Core dependencies only. |

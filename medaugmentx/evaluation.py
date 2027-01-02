@@ -49,40 +49,17 @@ def compare_segmentation_policies(
         bootstrap_replicates: Number of patient bootstrap draws for 95% intervals.
         seed: Non-negative bootstrap RNG seed.
     """
-    if not references or references.keys() != case_to_patient.keys():
-        raise ValueError("case_to_patient must cover exactly the non-empty reference case set")
-    if any(not isinstance(case, str) or not case.strip() for case in references):
-        raise ValueError("case IDs must be non-empty strings")
-    train = _patient_ids(train_patients)
-    validation = _patient_ids(validation_patients)
-    holdout = _patient_ids(case_to_patient.values())
-    if not train:
-        raise ValueError("train_patients must include at least one patient")
-    if train & validation or train & holdout or validation & holdout:
-        raise ValueError("Patient overlap between training, validation and holdout splits")
-
-    class_ids = tuple(labels)
-    if not class_ids or any(not _integer(label) or label == 0 for label in class_ids):
-        raise ValueError("labels must contain nonzero integer IDs")
-    if len(set(class_ids)) != len(class_ids):
-        raise ValueError("labels must be distinct")
-    if any(not _integer(n) or n < 0 for n in (bootstrap_replicates, seed)):
-        raise ValueError("bootstrap_replicates and seed must be non-negative integers")
-    if baseline not in predictions or len(predictions) < 2:
-        raise ValueError("predictions must include the baseline and at least one other policy")
-
-    seeds = predictions[baseline].keys()
-    if not seeds or any(not _integer(n) or n < 0 for n in seeds):
-        raise ValueError("training seeds must be non-negative integers")
-    for name, runs in predictions.items():
-        if not isinstance(name, str) or not name.strip():
-            raise ValueError("policy names must be non-empty strings")
-        if runs.keys() != seeds or any(not _integer(n) for n in runs):
-            raise ValueError("Each policy must use exactly the same training seeds as the baseline")
-        if any(case_predictions.keys() != references.keys() for case_predictions in runs.values()):
-            raise ValueError("Every policy run must predict exactly the held-out case set")
-
-    ordered_seeds = sorted(seeds)
+    holdout, class_ids, ordered_seeds = _validate_comparison(
+        references,
+        predictions,
+        case_to_patient=case_to_patient,
+        train_patients=train_patients,
+        labels=labels,
+        validation_patients=validation_patients,
+        baseline=baseline,
+        bootstrap_replicates=bootstrap_replicates,
+        seed=seed,
+    )
     patient_rows = {patient: i for i, patient in enumerate(sorted(holdout))}
     patients = len(patient_rows)
     counts = np.zeros(patients, dtype=np.intp)
@@ -149,6 +126,55 @@ def compare_segmentation_policies(
         "bootstrap_replicates": int(bootstrap_replicates),
         "policies": results,
     }
+
+
+def _validate_comparison(
+    references: Mapping[str, Any],
+    predictions: Mapping[str, Mapping[int, Mapping[str, Any]]],
+    *,
+    case_to_patient: Mapping[str, str],
+    train_patients: Iterable[str],
+    labels: Sequence[int],
+    validation_patients: Iterable[str] = (),
+    baseline: str = "baseline",
+    bootstrap_replicates: int = 1000,
+    seed: int = 0,
+) -> tuple[set[str], tuple[int, ...], list[int]]:
+    """Check split and pairing metadata for arrays or unloaded file paths."""
+    if not references or references.keys() != case_to_patient.keys():
+        raise ValueError("case_to_patient must cover exactly the non-empty reference case set")
+    if any(not isinstance(case, str) or not case.strip() for case in references):
+        raise ValueError("case IDs must be non-empty strings")
+    train = _patient_ids(train_patients)
+    validation = _patient_ids(validation_patients)
+    holdout = _patient_ids(case_to_patient.values())
+    if not train:
+        raise ValueError("train_patients must include at least one patient")
+    if train & validation or train & holdout or validation & holdout:
+        raise ValueError("Patient overlap between training, validation and holdout splits")
+
+    class_ids = tuple(labels)
+    if not class_ids or any(not _integer(label) or label == 0 for label in class_ids):
+        raise ValueError("labels must contain nonzero integer IDs")
+    if len(set(class_ids)) != len(class_ids):
+        raise ValueError("labels must be distinct")
+    if any(not _integer(n) or n < 0 for n in (bootstrap_replicates, seed)):
+        raise ValueError("bootstrap_replicates and seed must be non-negative integers")
+    if baseline not in predictions or len(predictions) < 2:
+        raise ValueError("predictions must include the baseline and at least one other policy")
+
+    seeds = predictions[baseline].keys()
+    if not seeds or any(not _integer(n) or n < 0 for n in seeds):
+        raise ValueError("training seeds must be non-negative integers")
+    for name, runs in predictions.items():
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("policy names must be non-empty strings")
+        if runs.keys() != seeds or any(not _integer(n) for n in runs):
+            raise ValueError("Each policy must use exactly the same training seeds as the baseline")
+        if any(case_predictions.keys() != references.keys() for case_predictions in runs.values()):
+            raise ValueError("Every policy run must predict exactly the held-out case set")
+
+    return holdout, class_ids, sorted(seeds)
 
 
 def _integer(value: object) -> bool:

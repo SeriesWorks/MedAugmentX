@@ -1,5 +1,8 @@
 # Agent workflows
 
+New to the tools? [Connect Codex, Claude Code or Cursor](AGENT_QUICKSTART.md)
+and verify your first MRI phantom draw in five minutes.
+
 Install with `python -m pip install medaugmentx` or use `python -m pip install -e .`
 from a checkout. Run `medaugmentx agent` for the live inventory. Any agent
 with a shell can use this interface. No service, model credentials or browser
@@ -53,6 +56,45 @@ objects and custom code. JSON policies resolve registered constructors.
 Treat request files as trusted local jobs. Paths, error messages, rendered
 pixels, histogram parameters, records and archives may be sensitive.
 Run real-data jobs inside the approved data environment.
+
+## Review candidates before generating outputs
+
+With the agent extra installed from this checkout, use `screen` to inspect all
+qualifying candidates. Use `workflow` to run the first eligible one immediately.
+Both accept `candidate_order` to set priority and break ties in validation gain.
+
+```python
+from medaugmentx.agent import run_request
+
+def run(job):
+    reply = run_request(job)
+    if not reply["ok"]:
+        raise ValueError(reply["error"])
+    return reply["result"]
+
+settings = {"samples": [{"id": "a", "phantom": "mri"}], "seed": 7}
+job = {
+    "action": "screen", **settings, "draws": 2,
+    "candidates": {
+        "noise": {"policy": {"name": "GaussianNoise", "params": {"std": 0.01}}},
+        "blur": {"policy": {"name": "GaussianBlur", "params": {"sigma": 0.5}}},
+    },
+    "candidate_order": ["blur", "noise"],
+}
+print(run({"action": "validate", "request": job})["plan"])
+review = run(job)
+for row in review["rounds"]:
+    print(row["name"], row["eligible"], row.get("totals", row.get("reason")))
+if review["complete"]:
+    batch = run({"action": "batch", **settings, "policy": review["selected_policy"]})
+    print(review["selected"], batch["complete"])
+else:
+    print(review["reason"])
+```
+
+Screening reads inputs and runs stress tests. It rejects `output_dir` and
+does no replay. The separate batch above verifies one draw per sample in
+memory. Add an unused `output_dir` to that batch to persist verified draws.
 
 ## MCP, validation and dataset jobs
 

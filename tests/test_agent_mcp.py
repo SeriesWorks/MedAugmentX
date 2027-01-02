@@ -58,6 +58,13 @@ def test_mcp_round_trip():
             for args in [{"image": "source.npy"}, {"phantom": "ct", "unknown": True}]:
                 err = await client.call_tool("medaugmentx_inspect", args)
                 assert err.isError
+            args = {"samples": [{"id": "a", "phantom": "ct"}], "draws": 1}
+            screen = await client.call_tool("medaugmentx_screen", args)
+            result = screen.structuredContent["result"]
+            assert result["complete"] and len(result["rounds"]) == 2
+            assert "batch" not in result
+            invalid = await client.call_tool("medaugmentx_screen", {**args, "output_dir": "out"})
+            assert invalid.isError
             job = await client.call_tool(
                 "medaugmentx_workflow", {"samples": [{"id": "a", "phantom": "ct"}], "draws": 1}
             )
